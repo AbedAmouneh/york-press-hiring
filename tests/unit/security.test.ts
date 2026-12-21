@@ -46,6 +46,16 @@ describe("sameOrigin", () => {
     expect((await post("/auth/login", { origin: "http://localhost:5174" })).status).toBe(403);
   });
 
+  it("accepts every address the app answers on, but not another site", async () => {
+    vi.stubEnv("APP_URL", "https://hiring.york-press.com");
+    const viaVercel = { host: "york-press-hiring.vercel.app", "sec-fetch-site": "same-origin" };
+    expect((await post("/auth/login", { ...viaVercel, origin: "https://york-press-hiring.vercel.app" })).status).toBe(200);
+    expect((await post("/auth/login", { ...viaVercel, origin: "https://hiring.york-press.com" })).status).toBe(200);
+    expect((await post("/auth/login", { host: "york-press-hiring.vercel.app", origin: "https://evil.example" })).status).toBe(403);
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "hiring.york-press.com");
+    expect(allowedOrigins().has("https://hiring.york-press.com")).toBe(true);
+  });
+
   it("accepts Vercel preview URLs", () => {
     vi.stubEnv("VERCEL_URL", "york-press-hiring-abc123.vercel.app");
     expect(allowedOrigins().has("https://york-press-hiring-abc123.vercel.app")).toBe(true);
