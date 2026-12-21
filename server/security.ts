@@ -8,10 +8,14 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 /** Called by other servers (SignalHire, Vercel cron, our own pipeline), never by a browser; they carry their own secrets. */
 const MACHINE_PATHS = /^\/api\/(webhooks|cron|internal)\//;
 
-/** Origins allowed to send state-changing requests with the session cookie. */
-export function allowedOrigins() {
+/**
+ * Origins allowed to send state-changing requests with the session cookie. Besides the app's own address and this
+ * deployment's Vercel addresses, the address the request was sent to counts as our own: the app answers on more than
+ * one (york-press-hiring.vercel.app and a York Press domain), and a page on one of them is same-origin with it.
+ */
+export function allowedOrigins(requestHost?: string) {
   const origins = new Set([new URL(env.appUrl).origin]);
-  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, requestHost]) {
     if (host) origins.add(`https://${host}`);
   }
   return origins;
@@ -29,7 +33,8 @@ export const sameOrigin: MiddlewareHandler = async (c, next) => {
   const site = c.req.header("sec-fetch-site");
   if (site === "cross-site") throw new HTTPException(403, { message: "Cross-site request blocked." });
   const origin = c.req.header("origin");
-  if (origin && !allowedOrigins().has(origin) && !(isLocal(origin) && !env.isProd)) {
+  const host = c.req.header("x-forwarded-host") ?? c.req.header("host");
+  if (origin && !allowedOrigins(host).has(origin) && !(isLocal(origin) && !env.isProd)) {
     throw new HTTPException(403, { message: "Cross-site request blocked." });
   }
   return next();
