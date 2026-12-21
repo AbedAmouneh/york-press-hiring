@@ -33,7 +33,7 @@ The code lives at **https://github.com/AbedAmouneh/york-press-hiring**. The loca
 
 1. In your Vercel project: **Storage → Create Database → Neon (Postgres)** → Continue → choose the free plan and a region close to you (e.g. Frankfurt).
 2. Connect it to the project. Vercel adds `DATABASE_URL` automatically.
-3. Go to **Settings → Environment Variables** and add `APP_URL` = your site address, e.g. `https://york-press-hiring.vercel.app` (no slash at the end).
+3. Go to **Settings → Environment Variables** and add `APP_URL` = your site address, e.g. `https://hiring.yorkfiles.com` (no slash at the end). Live uses this York Press domain because `*.vercel.app` addresses are blocked in Jordan.
 4. **Deployments → … → Redeploy.** Each deployment sets up or updates the database tables before the new version goes live, so there's nothing to run by hand.
 
 ## Step 4 — First sign-in
