@@ -14,6 +14,9 @@ by Claude in Chrome (see §9 of `~/Documents/Linkedin Automation /CLAUDE.md`, th
 - Local path: `~/Development/hiring-platform`.
 - Owner: Abed El-Fattah Amouneh. CEO approver: Khalil Sayegh (khalil.sayegh@york-press.com).
 - Repo: https://github.com/AbedAmouneh/york-press-hiring (public). Hosting: Vercel. DB: Neon Postgres.
+- Live address: https://hiring.yorkfiles.com (`APP_URL`, CNAME `hiring` on yorkfiles.com, managed by George Abou El
+  Ouyoun). https://york-press-hiring.vercel.app still works but is blocked in Jordan, so every link the app sends uses
+  the yorkfiles.com address.
 - Plain-English setup: `SETUP_GUIDE.md`. Technical overview: `README.md`.
 
 ## Stack
@@ -220,7 +223,7 @@ Keep it green. New logic gets a unit test; a new screen or flow gets a browser t
 - **Security** (`server/security.ts`, `server/services/rate-limit.ts`): state-changing requests
   must come from our own origin (webhooks, cron and internal calls use their own secrets instead). "Our own" is
   `APP_URL`, this deployment's Vercel addresses and the address the request was sent to, because live answers on
-  both york-press-hiring.vercel.app and hiring.york-press.com (Jordanian providers block `*.vercel.app`).
+  both york-press-hiring.vercel.app and hiring.yorkfiles.com (Jordanian providers block `*.vercel.app`).
   Sign-in, invite and CV upload are rate limited in Postgres. Page headers and the CSP live in
   `vercel.json`: a new third-party script or API host must be added to the CSP there.
   500 errors never show internal messages in production.
